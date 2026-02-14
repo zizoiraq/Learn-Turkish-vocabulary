@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تعلم مفردات اللغة التركية </title>
+<style>
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: linear-gradient(to bottom, #a8edea, #fed6e3);
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+.header {
+  text-align: center;
+  padding: 20px 10px;
+  background: #2a5298;
+  color: #fff;
+}
+.header h2 { margin: 5px 0; font-size: 1.1em; }
+.header h1 { margin: 10px 0; font-size: 1.7em; color: #ffd700; }
+
+#game-container {
+  background: rgba(255,255,255,0.95);
+  margin: 20px auto;
+  padding: 25px 20px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 750px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+#score {
+  font-size: 1.1em;
+  font-weight: bold;
+  color: #2a5298;
+  margin-bottom: 15px;
+}
+
+#question {
+  font-size: 1.25em;
+  margin-bottom: 20px;
+  min-height: 50px;
+  direction: rtl;
+  text-align: right;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  background: #6c5ce7;
+  margin: 10px 0;
+  padding: 15px;
+  border-radius: 15px;
+  cursor: pointer;
+  color: #fff;
+  border: none;
+  font-size: 1em;
+  direction: rtl;
+  text-align: right;
+  transition: 0.3s;
+}
+
+.option:hover { background: #a29bfe; }
+.option:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.option.correct { background: #00b894 !important; }
+.option.wrong { background: #d63031 !important; }
+
+#explanation {
+  margin-top: 20px;
+  font-size: 1em;
+  color: #2d3436;
+  min-height: 40px;
+  direction: rtl;
+  text-align: right;
+}
+
+.google-button {
+  margin-top: 15px;
+  display: none;
+}
+
+.google-button button {
+  margin: 5px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95em;
+  background: #0984e3;
+  color: #fff;
+}
+
+.google-button button:hover {
+  background: #74b9ff;
+}
+
+#next-btn {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 1em;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  background: #00b894;
+  color: #fff;
+  transition: 0.3s;
+  display: none;
+}
+#next-btn:hover { background: #55efc4; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h2>الجامعة التقنية الشمالية</h2>
+  <h2>الكلية التقنية الهندسية</h2>
+  <h2>هندسة تقنيات الصناعات الكيمياوية والنفطية</h2>
+  <h2>تصميم: عزام عصام</h2>
+  <h1>تعلم مفردات اللغة التركية</h1>
+</div>
+
+<div id="game-container">
+  <div id="score"></div>
+  <div id="question">جاري عرض الأسئلة...</div>
+  <div id="options"></div>
+  <div id="explanation"></div>
+
+  <div class="google-button" id="googleBtn">
+    <button onclick="googleQuestion()">🔍 Google السؤال</button>
+  </div>
+
+  <button id="next-btn">السؤال التالي</button>
+</div>
+
+<script>
+// ====== بنك الأسئلة ======
+const questions = [
+
+ 
+ 
+ {
+   "Question": "ما معنى الفعل التركي (Gitmek)؟",
+   "A": "يذهب – go",
+   "B": "يأتي – come",
+   "C": "يأكل – eat",
+   "D": "يرى – see",
+   "Answer": "يذهب – go",
+   "Explanation": "Ben okula gidiyorum. (أنا أذهب إلى المدرسة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Gelmek)؟",
+   "A": "يذهب – go",
+   "B": "يأتي – come",
+   "C": "يجلس – sit",
+   "D": "ينام – sleep",
+   "Answer": "يأتي – come",
+   "Explanation": "Arkadaşım eve geliyor. (صديقي يأتي إلى البيت)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Yapmak)؟",
+   "A": "يفعل / يصنع – do/make",
+   "B": "يكتب – write",
+   "C": "يقرأ – read",
+   "D": "يلعب – play",
+   "Answer": "يفعل / يصنع – do/make",
+   "Explanation": "Ödevimi yapıyorum. (أنا أعمل واجبي)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Etmek)؟",
+   "A": "يأكل – eat",
+   "B": "يفعل – do",
+   "C": "يشرب – drink",
+   "D": "يسمع – hear",
+   "Answer": "يفعل – do",
+   "Explanation": "Spor yapıyorum. (أنا أمارس الرياضة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Almak)؟",
+   "A": "يعطي – give",
+   "B": "يأخذ – take",
+   "C": "يبيع – sell",
+   "D": "يفتح – open",
+   "Answer": "يأخذ – take",
+   "Explanation": "Kitap alıyorum. (أنا أشتري كتابًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Vermek)؟",
+   "A": "يشتري – buy",
+   "B": "يأخذ – take",
+   "C": "يعطي – give",
+   "D": "يغلق – close",
+   "Answer": "يعطي – give",
+   "Explanation": "Öğretmen ödev verdi. (المعلم أعطى واجبًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Görmek)؟",
+   "A": "يسمع – hear",
+   "B": "يرى – see",
+   "C": "يتكلم – speak",
+   "D": "يفهم – understand",
+   "Answer": "يرى – see",
+   "Explanation": "Seni görüyorum. (أنا أراك)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Bakmak)؟",
+   "A": "ينظر – look",
+   "B": "يرى – see",
+   "C": "يلمس – touch",
+   "D": "يفتح – open",
+   "Answer": "ينظر – look",
+   "Explanation": "Bana bak! (انظر إليّ)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Bilmek)؟",
+   "A": "ينسى – forget",
+   "B": "يعرف – know",
+   "C": "يتعلم – learn",
+   "D": "يسأل – ask",
+   "Answer": "يعرف – know",
+   "Explanation": "Bu kelimeyi biliyorum. (أعرف هذه الكلمة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Anlamak)؟",
+   "A": "يسمع – hear",
+   "B": "يفهم – understand",
+   "C": "يتكلم – speak",
+   "D": "يرى – see",
+   "Answer": "يفهم – understand",
+   "Explanation": "Seni anlıyorum. (أنا أفهمك)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Konuşmak)؟",
+   "A": "يقرأ – read",
+   "B": "يكتب – write",
+   "C": "يتكلم – speak",
+   "D": "يسمع – hear",
+   "Answer": "يتكلم – speak",
+   "Explanation": "Türkçe konuşuyorum. (أنا أتكلم التركية)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Söylemek)؟",
+   "A": "يقول – say",
+   "B": "يسأل – ask",
+   "C": "يجيب – answer",
+   "D": "يسمع – hear",
+   "Answer": "يقول – say",
+   "Explanation": "Bir şey söylemek istiyorum. (أريد أن أقول شيئًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Dinlemek)؟",
+   "A": "يسمع – listen",
+   "B": "يرى – see",
+   "C": "يتكلم – speak",
+   "D": "يقرأ – read",
+   "Answer": "يسمع – listen",
+   "Explanation": "Müzik dinliyorum. (أنا أستمع للموسيقى)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Okumak)؟",
+   "A": "يكتب – write",
+   "B": "يقرأ – read",
+   "C": "يفهم – understand",
+   "D": "يحفظ – memorize",
+   "Answer": "يقرأ – read",
+   "Explanation": "Kitap okuyorum. (أنا أقرأ كتابًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Yazmak)؟",
+   "A": "يرسم – draw",
+   "B": "يقرأ – read",
+   "C": "يكتب – write",
+   "D": "ينسخ – copy",
+   "Answer": "يكتب – write",
+   "Explanation": "Mektup yazıyorum. (أنا أكتب رسالة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Öğrenmek)؟",
+   "A": "يعلم – teach",
+   "B": "يتعلم – learn",
+   "C": "ينسى – forget",
+   "D": "يفهم – understand",
+   "Answer": "يتعلم – learn",
+   "Explanation": "Türkçe öğreniyorum. (أنا أتعلم التركية)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Öğretmek)؟",
+   "A": "يتعلم – learn",
+   "B": "يعلم – teach",
+   "C": "يشرح – explain",
+   "D": "يسأل – ask",
+   "Answer": "يعلم – teach",
+   "Explanation": "Öğretmen ders öğretiyor. (المعلم يدرّس الدرس)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Sevmek)؟",
+   "A": "يكره – hate",
+   "B": "يحب – love",
+   "C": "يخاف – fear",
+   "D": "يشتاق – miss",
+   "Answer": "يحب – love",
+   "Explanation": "Seni seviyorum. (أنا أحبك)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (İstemek)؟",
+   "A": "يحتاج – need",
+   "B": "يريد – want",
+   "C": "يأخذ – take",
+   "D": "يعطي – give",
+   "Answer": "يريد – want",
+   "Explanation": "Su istiyorum. (أريد ماءً)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Yemek)؟",
+   "A": "يشرب – drink",
+   "B": "يطبخ – cook",
+   "C": "يأكل – eat",
+   "D": "يشتري – buy",
+   "Answer": "يأكل – eat",
+   "Explanation": "Yemek yiyorum. (أنا آكل الطعام)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (İçmek)؟",
+   "A": "يأكل – eat",
+   "B": "يشرب – drink",
+   "C": "يسكب – pour",
+   "D": "يغلي – boil",
+   "Answer": "يشرب – drink",
+   "Explanation": "Çay içiyorum. (أنا أشرب الشاي)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Uyumak)؟",
+   "A": "يجلس – sit",
+   "B": "يستيقظ – wake up",
+   "C": "ينام – sleep",
+   "D": "يرتاح – rest",
+   "Answer": "ينام – sleep",
+   "Explanation": "Gece uyuyorum. (أنام ليلًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Oturmak)؟",
+   "A": "يقف – stand",
+   "B": "يجلس – sit",
+   "C": "ينام – sleep",
+   "D": "يمشي – walk",
+   "Answer": "يجلس – sit",
+   "Explanation": "Burada oturuyorum. (أنا أجلس هنا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Kalkmak)؟",
+   "A": "ينام – sleep",
+   "B": "يجلس – sit",
+   "C": "يستيقظ – wake up",
+   "D": "يذهب – go",
+   "Answer": "يستيقظ – wake up",
+   "Explanation": "Sabah erken kalkıyorum. (أستيقظ مبكرًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Çalışmak)؟",
+   "A": "يلعب – play",
+   "B": "يعمل – work",
+   "C": "يدرس – study",
+   "D": "يكتب – write",
+   "Answer": "يعمل – work",
+   "Explanation": "Ben çalışıyorum. (أنا أعمل)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Oynamak)؟",
+   "A": "يعمل – work",
+   "B": "يلعب – play",
+   "C": "يركض – run",
+   "D": "يقفز – jump",
+   "Answer": "يلعب – play",
+   "Explanation": "Çocuklar oynuyor. (الأطفال يلعبون)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Koşmak)؟",
+   "A": "يمشي – walk",
+   "B": "يركض – run",
+   "C": "يقف – stand",
+   "D": "يجلس – sit",
+   "Answer": "يركض – run",
+   "Explanation": "Parkta koşuyorum. (أركض في الحديقة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Açmak)؟",
+   "A": "يغلق – close",
+   "B": "يفتح – open",
+   "C": "يكسر – break",
+   "D": "يدخل – enter",
+   "Answer": "يفتح – open",
+   "Explanation": "Kapıyı açıyorum. (أفتح الباب)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Kapatmak)؟",
+   "A": "يفتح – open",
+   "B": "يغلق – close",
+   "C": "ينهي – finish",
+   "D": "يبدأ – start",
+   "Answer": "يغلق – close",
+   "Explanation": "Kapıyı kapattım. (أغلقت الباب)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Başlamak)؟",
+   "A": "ينتهي – finish",
+   "B": "يبدأ – start",
+   "C": "يستمر – continue",
+   "D": "يتوقف – stop",
+   "Answer": "يبدأ – start",
+   "Explanation": "Ders başlıyor. (الدرس يبدأ)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Bitirmek)؟",
+   "A": "يبدأ – start",
+   "B": "ينتهي – finish",
+   "C": "يترك – leave",
+   "D": "يكمل – continue",
+   "Answer": "ينتهي – finish",
+   "Explanation": "Ödevi bitirdim. (أنهيت الواجب)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Bulmak)؟",
+   "A": "يضيع – lose",
+   "B": "يجد – find",
+   "C": "يبحث – search",
+   "D": "يرى – see",
+   "Answer": "يجد – find",
+   "Explanation": "Anahtarı buldum. (وجدت المفتاح)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Kaybetmek)؟",
+   "A": "يجد – find",
+   "B": "يخسر – lose",
+   "C": "ينسى – forget",
+   "D": "يترك – leave",
+   "Answer": "يخسر – lose",
+   "Explanation": "Cüzdanımı kaybettim. (أضعت محفظتي)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Sormak)؟",
+   "A": "يجيب – answer",
+   "B": "يسأل – ask",
+   "C": "يقول – say",
+   "D": "يفهم – understand",
+   "Answer": "يسأل – ask",
+   "Explanation": "Soru soruyorum. (أسأل سؤالًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Girmek)؟",
+   "A": "يخرج – exit",
+   "B": "يدخل – enter",
+   "C": "يذهب – go",
+   "D": "يصل – arrive",
+   "Answer": "يدخل – enter",
+   "Explanation": "Eve giriyorum. (أدخل البيت)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Çıkmak)؟",
+   "A": "يدخل – enter",
+   "B": "يخرج – exit",
+   "C": "يذهب – go",
+   "D": "يعود – return",
+   "Answer": "يخرج – exit",
+   "Explanation": "Evden çıkıyorum. (أخرج من البيت)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Beklemek)؟",
+   "A": "ينتظر – wait",
+   "B": "يذهب – go",
+   "C": "يصل – arrive",
+   "D": "يجلس – sit",
+   "Answer": "ينتظر – wait",
+   "Explanation": "Seni bekliyorum. (أنتظرك)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Dönmek)؟",
+   "A": "يذهب – go",
+   "B": "يعود – return",
+   "C": "يدخل – enter",
+   "D": "يخرج – exit",
+   "Answer": "يعود – return",
+   "Explanation": "Eve dönüyorum. (أعود إلى البيت)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Gitmek)؟",
+   "A": "يذهب – go",
+   "B": "يأتي – come",
+   "C": "يأكل – eat",
+   "D": "يرى – see",
+   "Answer": "يذهب – go",
+   "Explanation": "Ben okula gidiyorum. (أنا أذهب إلى المدرسة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Gelmek)؟",
+   "A": "يذهب – go",
+   "B": "يأتي – come",
+   "C": "يجلس – sit",
+   "D": "ينام – sleep",
+   "Answer": "يأتي – come",
+   "Explanation": "Arkadaşım eve geliyor. (صديقي يأتي إلى البيت)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Yapmak)؟",
+   "A": "يفعل / يصنع – do/make",
+   "B": "يكتب – write",
+   "C": "يقرأ – read",
+   "D": "يلعب – play",
+   "Answer": "يفعل / يصنع – do/make",
+   "Explanation": "Ödevimi yapıyorum. (أنا أعمل واجبي)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Etmek)؟",
+   "A": "يأكل – eat",
+   "B": "يفعل – do",
+   "C": "يشرب – drink",
+   "D": "يسمع – hear",
+   "Answer": "يفعل – do",
+   "Explanation": "Spor yapıyorum. (أنا أمارس الرياضة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Almak)؟",
+   "A": "يعطي – give",
+   "B": "يأخذ – take",
+   "C": "يبيع – sell",
+   "D": "يفتح – open",
+   "Answer": "يأخذ – take",
+   "Explanation": "Kitap alıyorum. (أنا أشتري كتابًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Vermek)؟",
+   "A": "يشتري – buy",
+   "B": "يأخذ – take",
+   "C": "يعطي – give",
+   "D": "يغلق – close",
+   "Answer": "يعطي – give",
+   "Explanation": "Öğretmen ödev verdi. (المعلم أعطى واجبًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Görmek)؟",
+   "A": "يسمع – hear",
+   "B": "يرى – see",
+   "C": "يتكلم – speak",
+   "D": "يفهم – understand",
+   "Answer": "يرى – see",
+   "Explanation": "Seni görüyorum. (أنا أراك)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Bakmak)؟",
+   "A": "ينظر – look",
+   "B": "يرى – see",
+   "C": "يلمس – touch",
+   "D": "يفتح – open",
+   "Answer": "ينظر – look",
+   "Explanation": "Bana bak! (انظر إليّ)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Bilmek)؟",
+   "A": "ينسى – forget",
+   "B": "يعرف – know",
+   "C": "يتعلم – learn",
+   "D": "يسأل – ask",
+   "Answer": "يعرف – know",
+   "Explanation": "Bu kelimeyi biliyorum. (أعرف هذه الكلمة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Anlamak)؟",
+   "A": "يسمع – hear",
+   "B": "يفهم – understand",
+   "C": "يتكلم – speak",
+   "D": "يرى – see",
+   "Answer": "يفهم – understand",
+   "Explanation": "Seni anlıyorum. (أنا أفهمك)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Konuşmak)؟",
+   "A": "يقرأ – read",
+   "B": "يكتب – write",
+   "C": "يتكلم – speak",
+   "D": "يسمع – hear",
+   "Answer": "يتكلم – speak",
+   "Explanation": "Türkçe konuşuyorum. (أنا أتكلم التركية)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Söylemek)؟",
+   "A": "يقول – say",
+   "B": "يسأل – ask",
+   "C": "يجيب – answer",
+   "D": "يسمع – hear",
+   "Answer": "يقول – say",
+   "Explanation": "Bir şey söylemek istiyorum. (أريد أن أقول شيئًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Dinlemek)؟",
+   "A": "يسمع – listen",
+   "B": "يرى – see",
+   "C": "يتكلم – speak",
+   "D": "يقرأ – read",
+   "Answer": "يسمع – listen",
+   "Explanation": "Müzik dinliyorum. (أنا أستمع للموسيقى)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Okumak)؟",
+   "A": "يكتب – write",
+   "B": "يقرأ – read",
+   "C": "يفهم – understand",
+   "D": "يحفظ – memorize",
+   "Answer": "يقرأ – read",
+   "Explanation": "Kitap okuyorum. (أنا أقرأ كتابًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Yazmak)؟",
+   "A": "يرسم – draw",
+   "B": "يقرأ – read",
+   "C": "يكتب – write",
+   "D": "ينسخ – copy",
+   "Answer": "يكتب – write",
+   "Explanation": "Mektup yazıyorum. (أنا أكتب رسالة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Öğrenmek)؟",
+   "A": "يعلم – teach",
+   "B": "يتعلم – learn",
+   "C": "ينسى – forget",
+   "D": "يفهم – understand",
+   "Answer": "يتعلم – learn",
+   "Explanation": "Türkçe öğreniyorum. (أنا أتعلم التركية)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Öğretmek)؟",
+   "A": "يتعلم – learn",
+   "B": "يعلم – teach",
+   "C": "يشرح – explain",
+   "D": "يسأل – ask",
+   "Answer": "يعلم – teach",
+   "Explanation": "Öğretmen ders öğretiyor. (المعلم يدرّس الدرس)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Sevmek)؟",
+   "A": "يكره – hate",
+   "B": "يحب – love",
+   "C": "يخاف – fear",
+   "D": "يشتاق – miss",
+   "Answer": "يحب – love",
+   "Explanation": "Seni seviyorum. (أنا أحبك)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (İstemek)؟",
+   "A": "يحتاج – need",
+   "B": "يريد – want",
+   "C": "يأخذ – take",
+   "D": "يعطي – give",
+   "Answer": "يريد – want",
+   "Explanation": "Su istiyorum. (أريد ماءً)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Yemek)؟",
+   "A": "يشرب – drink",
+   "B": "يطبخ – cook",
+   "C": "يأكل – eat",
+   "D": "يشتري – buy",
+   "Answer": "يأكل – eat",
+   "Explanation": "Yemek yiyorum. (أنا آكل الطعام)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (İçmek)؟",
+   "A": "يأكل – eat",
+   "B": "يشرب – drink",
+   "C": "يسكب – pour",
+   "D": "يغلي – boil",
+   "Answer": "يشرب – drink",
+   "Explanation": "Çay içiyorum. (أنا أشرب الشاي)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Uyumak)؟",
+   "A": "يجلس – sit",
+   "B": "يستيقظ – wake up",
+   "C": "ينام – sleep",
+   "D": "يرتاح – rest",
+   "Answer": "ينام – sleep",
+   "Explanation": "Gece uyuyorum. (أنام ليلًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Oturmak)؟",
+   "A": "يقف – stand",
+   "B": "يجلس – sit",
+   "C": "ينام – sleep",
+   "D": "يمشي – walk",
+   "Answer": "يجلس – sit",
+   "Explanation": "Burada oturuyorum. (أنا أجلس هنا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Kalkmak)؟",
+   "A": "ينام – sleep",
+   "B": "يجلس – sit",
+   "C": "يستيقظ – wake up",
+   "D": "يذهب – go",
+   "Answer": "يستيقظ – wake up",
+   "Explanation": "Sabah erken kalkıyorum. (أستيقظ مبكرًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Çalışmak)؟",
+   "A": "يلعب – play",
+   "B": "يعمل – work",
+   "C": "يدرس – study",
+   "D": "يكتب – write",
+   "Answer": "يعمل – work",
+   "Explanation": "Ben çalışıyorum. (أنا أعمل)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Oynamak)؟",
+   "A": "يعمل – work",
+   "B": "يلعب – play",
+   "C": "يركض – run",
+   "D": "يقفز – jump",
+   "Answer": "يلعب – play",
+   "Explanation": "Çocuklar oynuyor. (الأطفال يلعبون)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Koşmak)؟",
+   "A": "يمشي – walk",
+   "B": "يركض – run",
+   "C": "يقف – stand",
+   "D": "يجلس – sit",
+   "Answer": "يركض – run",
+   "Explanation": "Parkta koşuyorum. (أركض في الحديقة)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Açmak)؟",
+   "A": "يغلق – close",
+   "B": "يفتح – open",
+   "C": "يكسر – break",
+   "D": "يدخل – enter",
+   "Answer": "يفتح – open",
+   "Explanation": "Kapıyı açıyorum. (أفتح الباب)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Kapatmak)؟",
+   "A": "يفتح – open",
+   "B": "يغلق – close",
+   "C": "ينهي – finish",
+   "D": "يبدأ – start",
+   "Answer": "يغلق – close",
+   "Explanation": "Kapıyı kapattım. (أغلقت الباب)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Başlamak)؟",
+   "A": "ينتهي – finish",
+   "B": "يبدأ – start",
+   "C": "يستمر – continue",
+   "D": "يتوقف – stop",
+   "Answer": "يبدأ – start",
+   "Explanation": "Ders başlıyor. (الدرس يبدأ)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Bitirmek)؟",
+   "A": "يبدأ – start",
+   "B": "ينتهي – finish",
+   "C": "يترك – leave",
+   "D": "يكمل – continue",
+   "Answer": "ينتهي – finish",
+   "Explanation": "Ödevi bitirdim. (أنهيت الواجب)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Bulmak)؟",
+   "A": "يضيع – lose",
+   "B": "يجد – find",
+   "C": "يبحث – search",
+   "D": "يرى – see",
+   "Answer": "يجد – find",
+   "Explanation": "Anahtarı buldum. (وجدت المفتاح)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Kaybetmek)؟",
+   "A": "يجد – find",
+   "B": "يخسر – lose",
+   "C": "ينسى – forget",
+   "D": "يترك – leave",
+   "Answer": "يخسر – lose",
+   "Explanation": "Cüzdanımı kaybettim. (أضعت محفظتي)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Sormak)؟",
+   "A": "يجيب – answer",
+   "B": "يسأل – ask",
+   "C": "يقول – say",
+   "D": "يفهم – understand",
+   "Answer": "يسأل – ask",
+   "Explanation": "Soru soruyorum. (أسأل سؤالًا)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Girmek)؟",
+   "A": "يخرج – exit",
+   "B": "يدخل – enter",
+   "C": "يذهب – go",
+   "D": "يصل – arrive",
+   "Answer": "يدخل – enter",
+   "Explanation": "Eve giriyorum. (أدخل البيت)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Çıkmak)؟",
+   "A": "يدخل – enter",
+   "B": "يخرج – exit",
+   "C": "يذهب – go",
+   "D": "يعود – return",
+   "Answer": "يخرج – exit",
+   "Explanation": "Evden çıkıyorum. (أخرج من البيت)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Beklemek)؟",
+   "A": "ينتظر – wait",
+   "B": "يذهب – go",
+   "C": "يصل – arrive",
+   "D": "يجلس – sit",
+   "Answer": "ينتظر – wait",
+   "Explanation": "Seni bekliyorum. (أنتظرك)"
+ },
+ {
+   "Question": "ما معنى الفعل التركي (Dönmek)؟",
+   "A": "يذهب – go",
+   "B": "يعود – return",
+   "C": "يدخل – enter",
+   "D": "يخرج – exit",
+   "Answer": "يعود – return",
+   "Explanation": "Eve dönüyorum. (أعود إلى البيت)"
+ }
+
+
+
+];
+
+// ====== متغيرات ======
+let currentIndex=0, score=0, correctIndex=0, shuffledOptions=[];
+const displayLetters = ["a","b","c","d"];
+
+// ====== خلط ======
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+
+// ====== عرض السؤال ======
+function showQuestion(){
+  const q = questions[currentIndex];
+  document.getElementById("question").textContent = q.Question;
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  document.getElementById("explanation").textContent = "";
+  document.getElementById("googleBtn").style.display="none";
+
+  shuffledOptions = [
+    {letter:"A", text:q.A},
+    {letter:"B", text:q.B},
+    {letter:"C", text:q.C},
+    {letter:"D", text:q.D}
+  ];
+
+shuffle(shuffledOptions);
+correctIndex = shuffledOptions.findIndex(o => o.text === q.Answer);
+
+
+  shuffledOptions.forEach((opt,i)=>{
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `${displayLetters[i]}) ${opt.text}`;
+    btn.onclick = ()=>checkAnswer(i);
+    optionsDiv.appendChild(btn);
+  });
+
+  document.getElementById("score").textContent =
+    `النقاط: ${score} | السؤال ${currentIndex+1} من ${questions.length}`;
+  document.getElementById("next-btn").style.display="none";
+}
+
+// ====== فحص الإجابة ======
+function checkAnswer(selected){
+  const q = questions[currentIndex];
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach(b => b.disabled=true);
+  buttons[correctIndex].classList.add("correct");
+
+  if(selected === correctIndex){
+    score++;
+    document.getElementById("explanation").textContent =
+      `✅ إجابة صحيحة — ${q.Explanation}`;
+  } else {
+    buttons[selected].classList.add("wrong");
+    document.getElementById("explanation").textContent =
+      `❌ إجابة خاطئة — ${q.Explanation}`;
+  }
+
+  document.getElementById("googleBtn").style.display="block";
+  document.getElementById("next-btn").style.display="inline-block";
+}
+
+// ====== Google السؤال فقط ======
+function googleQuestion(){
+  const q = questions[currentIndex].Question;
+  window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, "_blank");
+}
+
+// ====== التالي ======
+document.getElementById("next-btn").onclick = ()=>{
+  currentIndex++;
+  if(currentIndex >= questions.length){
+    alert(`انتهت الأسئلة 🎉 نتيجتك: ${score}`);
+    currentIndex=0;
+    score=0;
+    shuffle(questions);
+  }
+  showQuestion();
+}
+
+// ====== البداية ======
+shuffle(questions);
+showQuestion();
+</script>
+</body>
+</html>
